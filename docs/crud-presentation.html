@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>CRUD Functions - Project Presentation</title>
+  <style>
+    body{font-family: Arial, Helvetica, sans-serif; color:#222; margin:40px}
+    h1{color:#0b5; margin-bottom:6px}
+    h2{color:#056; margin-top:28px}
+    .slide{page-break-after:always}
+    .section{margin-bottom:16px}
+    ul{margin-top:4px}
+    .file{font-family:monospace;background:#f3f3f3;padding:2px 6px;border-radius:4px}
+    .code{font-family:monospace; background:#fafafa;border:1px solid #eee;padding:8px}
+    footer{font-size:12px;color:#666;margin-top:20px}
+  </style>
+</head>
+<body>
+  <div class="slide">
+    <h1>CRUD Functions — Project Overview</h1>
+    <p>This presentation explains the Create, Read, Update, Delete (CRUD) functions implemented across this project (backend + frontend), their locations, and how they interact.</p>
+    <div class="section">
+      <strong>Author:</strong> GitHub Copilot (assistant)
+    </div>
+  </div>
+
+  <div class="slide">
+    <h2>Backend — High-level</h2>
+    <ul>
+      <li><strong>Framework:</strong> Node.js + Express</li>
+      <li><strong>DB:</strong> MongoDB via Mongoose</li>
+      <li><strong>Key folders:</strong> <span class="file">backend/src/models</span>, <span class="file">backend/src/controllers</span>, <span class="file">backend/src/routes</span></li>
+    </ul>
+    <h3>Typical controller responsibilities</h3>
+    <ul>
+      <li>Validate request data</li>
+      <li>Use Mongoose models to query/modify database</li>
+      <li>Return JSON responses and HTTP status codes</li>
+    </ul>
+  </div>
+
+  <div class="slide">
+    <h2>User CRUD (backend)</h2>
+    <div class="section">
+      <strong>Files:</strong>
+      <ul>
+        <li><span class="file">backend/src/models/user.model.js</span> — Mongoose schema for users (email, password, reset tokens, roles, etc.)</li>
+        <li><span class="file">backend/src/controllers/users.controller.js</span> — create, list, get, update, delete user handlers</li>
+        <li><span class="file">backend/src/routes/users.routes.js</span> — routes that map to controller handlers</li>
+      </ul>
+    </div>
+    <div class="section">
+      <strong>CRUD mapping:</strong>
+      <ul>
+        <li>Create: POST <span class="file">/users</span> — controller hashes password with bcrypt and saves a new User document.</li>
+        <li>Read: GET <span class="file">/users</span> (list) and GET <span class="file">/users/:id</span> (single) — controller uses Model.find / findById.</li>
+        <li>Update: PUT/PATCH <span class="file">/users/:id</span> — controller updates fields; if password changed, it is hashed before save.</li>
+        <li>Delete: DELETE <span class="file">/users/:id</span> — controller removes document using Model.findByIdAndDelete.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="slide">
+    <h2>Demand (leave request) CRUD (backend)</h2>
+    <div class="section">
+      <strong>Files:</strong>
+      <ul>
+        <li><span class="file">backend/src/models/demand.model.js</span> — schema for leave requests / demands.</li>
+        <li><span class="file">backend/src/controllers/demands.controller.js</span> — handlers for demand operations.</li>
+        <li><span class="file">backend/src/routes/demands.routes.js</span> — maps endpoints such as <span class="file">/demandc</span>.</li>
+      </ul>
+    </div>
+    <div class="section">
+      <strong>CRUD mapping:</strong>
+      <ul>
+        <li>Create: POST <span class="file">/demandc</span> — create a new demand document.</li>
+        <li>Read: GET <span class="file">/demandc</span> — list demands; GET <span class="file">/demandc/:id</span> for one.</li>
+        <li>Update: PUT/PATCH <span class="file">/demandc/:id</span> — update demand status or fields (approval, dates).</li>
+        <li>Delete: DELETE <span class="file">/demandc/:id</span> — remove a demand.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="slide">
+    <h2>Auth and related flows</h2>
+    <div class="section">
+      <ul>
+        <li><span class="file">backend/src/controllers/auth.controller.js</span> — handles <span class="file">/auth/login</span>, <span class="file">/auth/forgot</span>, <span class="file">/auth/reset</span>.</li>
+        <li>Login (not full CRUD, but reads a user by email and verifies password using bcrypt). On success, returns a JWT.</li>
+        <li>Forgot/Reset: uses generated token saved on User document to support changing password (update operation).</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="slide">
+    <h2>Seed and compatibility notes</h2>
+    <div class="section">
+      <ul>
+        <li><span class="file">backend/seed/seed.js</span> — reads project <span class="file">db.json</span>, strips legacy numeric <code>id</code> fields, hashes passwords, inserts into MongoDB.</li>
+        <li>Compatibility: backend exposes endpoints at root and under <span class="file">/api</span> so the Angular front-end doesn't need immediate changes.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="slide">
+    <h2>Frontend — Where CRUD requests are sent</h2>
+    <div class="section">
+      <ul>
+        <li><span class="file">src/app/services/api.service.ts</span> — central place for HTTP calls to backend endpoints (users/demands/comments etc.).</li>
+        <li>Components call this service to perform operations, e.g., listing demands, submitting a new demand, updating demand status, deleting users.</li>
+      </ul>
+    </div>
+    <div class="section">
+      <strong>Example flow:</strong>
+      <ol>
+        <li>User fills a demand form in Angular UI.</li>
+        <li>Component calls API service -> POST <span class="file">/demandc</span>.</li>
+        <li>Backend controller validates and creates the demand document and returns it.</li>
+        <li>Frontend updates UI with created demand (optimistic or via fresh GET).</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="slide">
+    <h2>Important code references (quick)</h2>
+    <ul>
+      <li>Backend models: <span class="file">backend/src/models/*.js</span></li>
+      <li>Backend controllers: <span class="file">backend/src/controllers/*.js</span></li>
+      <li>Backend routes: <span class="file">backend/src/routes/*.js</span></li>
+      <li>Frontend API service: <span class="file">src/app/services/api.service.ts</span></li>
+      <li>Frontend login / forgot / reset: <span class="file">src/app/login</span> and <span class="file">src/app/forgot-password</span>, <span class="file">src/app/reset-password</span></li>
+      <li>Seed script: <span class="file">backend/seed/seed.js</span></li>
+    </ul>
+  </div>
+
+  <div class="slide">
+    <h2>Security & data-handling notes</h2>
+    <ul>
+      <li>Passwords are hashed with <code>bcrypt</code> before saving.</li>
+      <li>Reset tokens are stored hashed and have expiry time to avoid reuse.</li>
+      <li>JWTs are issued for authentication; ensure <span class="file">JWT_SECRET</span> is kept safe.</li>
+      <li>Don't return password fields in responses — backend model excludes them.</li>
+    </ul>
+  </div>
+
+  <div class="slide">
+    <h2>How to extend CRUD behavior</h2>
+    <ul>
+      <li>Add validation middleware for stricter checks (e.g., Joi, express-validator).</li>
+      <li>Implement pagination/filtering for list endpoints.</li>
+      <li>Add role-based access control checks in routes/controllers.</li>
+    </ul>
+  </div>
+
+  <div class="slide">
+    <h2>Appendix — Example snippets</h2>
+    <div class="code">
+      // Example: create a demand (Node/Express controller)
+      <br>
+      const createDemand = async (req, res) => {
+        try {
+          const doc = new Demand(req.body);
+          await doc.save();
+          res.status(201).json(doc);
+        } catch (err) {
+          res.status(400).json({ error: err.message });
+        }
+      };
+    </div>
+  </div>
+
+  <footer>Generated on December 7, 2025 — placed in project root as PDF</footer>
+</body>
+</html>

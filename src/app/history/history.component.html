@@ -1,0 +1,38 @@
+<div class="main-content">
+  <div class="container-fluid">
+    <div class="row">
+      <div class="col-md-12">
+        <div class="card card-plain">
+          <div class="card-header card-header-danger">
+            <h4 class="card-title mt-0">Table on Plain Background</h4>
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="table table-hover">
+                <thead class="">
+                  <th>ID</th>
+                  <th>Name</th>
+                  <th>date de début</th>
+                  <th>date de fin</th>
+                  <th>durée</th>
+                  <th>statut</th>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let demand of demandData">
+                    <td>{{ demand.id }}</td>
+                    <td>{{ demand.nom }}</td>
+                    <td>{{ demand.ddebut }}</td>
+                    <td>{{ demand.dfin }}</td>
+                    <td>{{ demand.nbr }}</td>
+                    <td>{{ demand.status }}</td>
+                  </tr>
+                
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
