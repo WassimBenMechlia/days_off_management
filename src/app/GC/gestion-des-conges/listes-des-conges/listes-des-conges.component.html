@@ -4,13 +4,12 @@
 		<table mat-table [dataSource]="dataSource" matSort class="mat-elevation-z8">
 			<ng-container matColumnDef="statut">
 				<th mat-header-cell *matHeaderCellDef mat-sort-header>statut</th>
-				<td mat-cell *matCellDef="let status">{{ row.status }}
-				</td>
+				<td mat-cell *matCellDef="let row">{{ row.status }}</td>
 			</ng-container>
 
 			<ng-container matColumnDef="id">
 				<th mat-header-cell *matHeaderCellDef mat-sort-header>id</th>
-				<td mat-cell *matCellDef="let row">{{ row.id }}</td>
+				<td mat-cell *matCellDef="let row">{{ row._id || row.id }}</td>
 			</ng-container>
 
 			<ng-container matColumnDef="nom">
@@ -25,12 +24,12 @@
 
 			<ng-container matColumnDef="ddebut">
 				<th mat-header-cell *matHeaderCellDef mat-sort-header>D-debut</th>
-				<td mat-cell *matCellDef="let row">{{ row.ddebut | date }}</td>
+				<td mat-cell *matCellDef="let row">{{ row.ddebut }}</td>
 			</ng-container>
 
 			<ng-container matColumnDef="dfin">
 				<th mat-header-cell *matHeaderCellDef mat-sort-header>D-fin</th>
-				<td mat-cell *matCellDef="let row">{{ row.dfin | date }}</td>
+				<td mat-cell *matCellDef="let row">{{ row.dfin }}</td>
 			</ng-container>
 
 			<ng-container matColumnDef="nbr">

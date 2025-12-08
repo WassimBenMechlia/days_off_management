@@ -1,20 +1,20 @@
 <div class="main-content">
 	<div class="container-fluid">
-		<button mat-raised-button (click)="openDialog()">Création D'une Demande</button>
+		<button mat-raised-button *ngIf="canSendDemand()"(click)="openDialog()">Création D'une Demande</button>
 		<button mat-raised-button *ngIf="checkIfAdmin()" (click)="openDialog2()">Les demandes de congés</button>
 
 		<div class="container">
-			<mat-card>Les demondes envoyé</mat-card>
+			<mat-card>Les demandes envoyées</mat-card>
 			<table mat-table [dataSource]="dataSource" matSort class="mat-elevation-z8">
 				<ng-container matColumnDef="statut">
-					<th mat-header-cell *matHeaderCellDef mat-sort-header>statut</th>
+					<th mat-header-cell *matHeaderCellDef mat-sort-header>status</th>
 					<td mat-cell *matCellDef="let row">
 						{{ row.status }}
 					</td>
 				</ng-container>
 				<ng-container matColumnDef="id">
 					<th mat-header-cell *matHeaderCellDef mat-sort-header>id</th>
-					<td mat-cell *matCellDef="let row">{{ row.id }}</td>
+					<td mat-cell *matCellDef="let row">{{ row._id || row.id }}</td>
 				</ng-container>
 				<ng-container matColumnDef="nom">
 					<th mat-header-cell *matHeaderCellDef mat-sort-header>Nom</th>
@@ -57,7 +57,7 @@
 						<button (click)="editdemand(row)" mat-icon-button color="primary">
 							<mat-icon>edit</mat-icon>
 						</button>
-						<button (click)="deletedemand(row.id)" mat-icon-button color="danger">
+						<button (click)="deletedemand(row._id || row.id)" mat-icon-button color="danger">
 							<mat-icon>delete</mat-icon>
 						</button>
 					</td>
